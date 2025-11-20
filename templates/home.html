@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <style>
+        /* CSS retained from original file */
+        body { margin: 0; font-family: Arial, sans-serif; background: #eef2ff; }
+        .navbar { background: #4f46e5; padding: 15px; color: white; font-size: 20px; text-align: center; }
+        .content { text-align: center; margin-top: 60px; }
+        .btn { padding: 12px 20px; background: #10b981; text-decoration: none; color: white; border-radius: 6px; margin: 10px; display: inline-block; }
+        .btn:hover { background: #059669; }
+        .logout { background: #ef4444; }
+        .logout:hover { background: #dc2626; }
+    </style>
+</head>
+<body>
+
+    <div class="navbar">
+        Welcome {{ username }} 👋
+    </div>
+
+    <div class="content">
+        <h2>Crop & Fertilizer Recommendation System</h2>
+        <p>Select an option below:</p>
+        
+        <a href="{{ url_for('crop_page') }}" class="btn">Start Crop & Fertilizer Recommendation</a>
+        
+        <br><br>
+        
+        <a href="{{ url_for('logout') }}" class="btn logout">Logout</a>
+    </div>
+
+</body>
+</html>

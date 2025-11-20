@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Results - Crop & Fertilizer</title>
+  <link rel="shortcut icon" href="{{ url_for('static', filename='blacktree.png') }}" type="image/png" />
+  <style>
+    body { margin:0; padding:0; font-family: Arial, sans-serif;
+      background-image: url('{{ url_for("static", filename="background4.jpg") }}');
+      background-size: cover; color: #fff; }
+    header { text-align:center; background-color: rgba(213,214,200,0.85); padding:20px; color:#000; }
+    .container { display:flex; justify-content:center; gap:30px; padding:40px; flex-wrap:wrap;}
+    .box { background: rgba(211, 216, 211, 0.98); width:320px; padding:25px; border-radius:12px; text-align:center; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);}
+    .box h3 { margin-bottom:10px; color: #13120fff; }
+    .result-text { font-size: 1.8em; font-weight: bold; margin: 15px 0; color: #141513ff; }
+    .back { text-align:center; margin-top:30px;}
+    .back a { background:#fff; color:#324787; padding:12px 30px; border-radius:30px; text-decoration:none; font-weight:bold;}
+    .back a:hover { background:#324787; color:#fff; transition: 0.3s;}
+  </style>
+</head>
+<body>
+  <header><h1>CROP RECOMMENDATION SYSTEM</h1></header>
+
+  <div class="container">
+    <div class="box">
+      <h3>Best Suitable Crop</h3>
+      {% if crop %}
+        <p class="result-text">{{ crop }}</p>
+      {% else %}
+        <p class="result-text">No crop recommendation returned.</p>
+      {% endif %}
+    </div>
+
+    <div class="box">
+      <h3>Recommended Fertilizer</h3>
+      {% if fertilizer %}
+        <p class="result-text">{{ fertilizer }}</p>
+      {% else %}
+        <p class="result-text">No fertilizer recommendation returned.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="back">
+    <a href="{{ url_for('home') }}">Back to Dashboard</a>
+  </div>
+</body>
+</html>

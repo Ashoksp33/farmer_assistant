@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Crop and Fertilizer Recommendation</title>
+    <link rel="shortcut icon" href="{{ url_for('static', filename='blacktree.png') }}" type="image/png">
+
+    <style>
+        body {
+            margin: 0; padding: 0; font-family: Arial, sans-serif;
+            background-image: url("{{ url_for('static', filename='background3.jpeg') }}");
+            background-size: cover; background-position: center;
+            background-attachment: fixed;
+        }
+
+        header {
+            text-align: center; background-color: rgba(213, 214, 200, 0.85);
+            padding: 10px; position: sticky; width: 100%; top: 0;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+
+        header h1 { margin-left: 10px; }
+
+        .logout-btn {
+            margin-right: 10px; border: none; background-color: rgb(220, 20, 60);
+            padding: 10px 20px; border-radius: 8px; color: white;
+            cursor: pointer; font-weight: bold;
+        }
+
+        .logout-btn:hover { background-color: rgb(190, 0, 40); }
+
+        .table1 {
+            background-color: rgba(97, 202, 211, 0.75);
+            padding: 30px; border-radius: 20px;
+            margin: 60px auto 20px;
+            width: 600px;
+            box-shadow: 5px 5px 5px rgb(180, 127, 54);
+        }
+        
+        .message-box {
+            text-align: center;
+            padding: 10px;
+            margin: 10px auto;
+            width: 580px;
+            border-radius: 8px;
+            font-weight: bold;
+            display: none; /* Hidden by default */
+        }
+
+        .message-box.error {
+            color: #d8000c; 
+            background-color: #ffbaba; 
+            border: 1px solid #d8000c;
+        }
+
+        .message-box.warning {
+            color: #9f6000;
+            background-color: #feefb3;
+            border: 1px solid #9f6000;
+        }
+
+        label { font-size: large; font-weight: bold; }
+
+        input[type="number"] {
+            padding: 10px; border-radius: 10px; border: 1px solid #ffffff;
+            width: 90%;
+        }
+
+        input[type="submit"] {
+            padding: 13px 60px; border-radius: 30px;
+            border: 2px solid #000000; background-color: #ffffff;
+            font-weight: bold; font-size: large; cursor: pointer;
+        }
+
+        input[type="submit"]:hover {
+            background-color: #000000; border: 2px solid #ffffff;
+            color: #ffffff; transition: 0.5s;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>CROP RECOMMENDATION SYSTEM</h1>
+        <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+    </header>
+
+    <div id="validation-message" class="message-box"></div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <p class="message-box error">{{ message | safe }}</p>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <form id="recommendation-form" action="{{ url_for('predict_recommendation') }}" method="POST" onsubmit="return validateForm()">
+        <table class="table1">
+            <tr>
+                <td><label for="n">Nitrogen (N)</label></td>
+                <td><input id="n" name="N" type="number" step="any" placeholder="0 - 140 (kg/ha)" min="0" max="140" required></td>
+            </tr>
+            <tr>
+                <td><label for="p">Phosphorus (P)</label></td>
+                <td><input id="p" name="P" type="number" step="any" placeholder="5 - 145 (kg/ha)" min="5" max="145" required></td>
+            </tr>
+            <tr>
+                <td><label for="k">Potassium (K)</label></td>
+                <td><input id="k" name="K" type="number" step="any" placeholder="5 - 205 (kg/ha)" min="5" max="205" required></td>
+            </tr>
+            <tr>
+                <td><label for="temp">Temperature (°C)</label></td>
+                <td><input id="temp" name="temperature" type="number" step="any" placeholder="8.8 - 43.7 °C" min="8.8" max="43.7" required></td>
+            </tr>
+            <tr>
+                <td><label for="hum">Humidity (%)</label></td>
+                <td><input id="hum" name="humidity" type="number" step="any" placeholder="14.3 - 100.0 %" min="14.3" max="100.0" required></td>
+            </tr>
+            <tr>
+                <td><label for="ph">pH Level</label></td>
+                <td><input id="ph" name="ph" type="number" step="any" min="3.5" max="9.95" placeholder="3.5 - 10.00" required></td>
+            </tr>
+            <tr>
+                <td><label for="rain">Rainfall (mm)</label></td>
+                <td><input id="rain" name="rainfall" type="number" step="any" placeholder="20.2 - 298.6 mm" min="20.2" max="298.6" required></td>
+            </tr>
+            <tr>
+                <td colspan="2" style="text-align:center;">
+                    <input type="submit" value="Submit">
+                </td>
+            </tr>
+        </table>
+    </form>
+
+    <script>
+        const DATASET_RANGES = {
+            'N': { min: 0.00, max: 140.00, label: 'Nitrogen (N)' },
+            'P': { min: 5.00, max: 145.00, label: 'Phosphorus (P)' },
+            'K': { min: 5.00, max: 205.00, label: 'Potassium (K)' },
+            'temperature': { min: 8.82, max: 43.68, label: 'Temperature' },
+            'humidity': { min: 14.25, max: 99.99, label: 'Humidity' },
+            'ph': { min: 3.50, max: 9.94, label: 'pH' },
+            'rainfall': { min: 20.21, max: 298.57, label: 'Rainfall' }
+        };
+
+        function showMessage(message, type = 'warning') {
+            const msgBox = document.getElementById('validation-message');
+            msgBox.className = 'message-box ' + type;
+            msgBox.innerHTML = message;
+            msgBox.style.display = 'block';
+        }
+
+        function clearMessage() {
+            const msgBox = document.getElementById('validation-message');
+            msgBox.style.display = 'none';
+        }
+
+        function validateForm() {
+            clearMessage();
+            let hasExtremeValue = false;
+            let extremeValues = [];
+            
+
+            for (const key in DATASET_RANGES) {
+                const inputElement = document.getElementsByName(key)[0];
+                if (!inputElement) continue;
+
+                const value = parseFloat(inputElement.value);
+                const range = DATASET_RANGES[key];
+
+                if (value < range.min || value > range.max) {
+                    hasExtremeValue = true;
+                    extremeValues.push(`${range.label} (${value})`);
+                }
+            }
+
+            if (hasExtremeValue) {
+                const message = `
+                    <p>
+                        <strong>Warning: Useless Values Entered.</strong>
+                        The following fields contain values that are outside the range the model was trained on: ${extremeValues.join(', ')}.
+                    </p>
+                    <p>
+                        Your entered values are not suitable for predicting the crop.
+                        Click 'Submit' again to confirm and proceed with these unreliable values, or change the inputs.
+                    </p>
+                `;
+                showMessage(message, 'warning');
+
+                if (document.getElementById('recommendation-form').dataset.warned !== 'true') {
+                    document.getElementById('recommendation-form').dataset.warned = 'true';
+                    return false;
+                }
+            }
+            
+            document.getElementById('recommendation-form').dataset.warned = 'false';
+            return true;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const inputs = document.querySelectorAll('#recommendation-form input[type="number"]');
+            inputs.forEach(input => {
+                input.addEventListener('input', () => {
+                    document.getElementById('recommendation-form').dataset.warned = 'false';
+                    clearMessage();
+                });
+            });
+        });
+    </script>
+</body>
+</html>

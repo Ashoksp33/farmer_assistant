@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <style>
+        body { margin: 0; font-family: Arial, sans-serif; background: #f1f5f9; display: flex; justify-content: center; align-items: center; height: 100vh; }
+        .login-box { background: white; padding: 30px 40px; border-radius: 10px; width: 350px; box-shadow: 0px 5px 15px rgba(0,0,0,0.2); text-align: center; }
+        .login-box h2 { margin-bottom: 20px; color: #111827; }
+        .input-group { text-align: left; margin-bottom: 15px; }
+        .input-group label { font-size: 14px; color: #374151; }
+        .input-group input { width: 100%; padding: 10px; margin-top: 5px; border-radius: 6px; border: 1px solid #9ca3af; outline: none; }
+        .input-group input:focus { border-color: #6366f1; }
+        .login-btn { width: 100%; padding: 10px; background: #4f46e5; border: none; border-radius: 6px; font-size: 16px; color: white; cursor: pointer; margin-top: 10px; }
+        .login-btn:hover { background: #4338ca; }
+        .error-message { color: red; margin-bottom: 10px; font-weight: bold; }
+        .register-link { display: block; margin-top: 12px; font-size: 14px; color: #4f46e5; text-decoration: none; }
+        .register-link:hover { text-decoration: underline; }
+        
+    </style>
+</head>
+<body>
+
+    <form action="{{ url_for('login') }}" method="POST">
+        <div class="login-box">
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <p class="error-message">{{ message | safe }}</p>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <h2>User Login</h2>
+
+            <div class="input-group">
+                <label>Email</label>
+                <input type="email" name="email" placeholder="Enter your Email" required>
+            </div>
+
+            <div class="input-group">
+                <label>Password</label>
+                <input type="password" name="password" placeholder="Enter Password" required>
+            </div>
+
+            <button type="submit" class="login-btn">Login</button>
+
+            <a href="{{ url_for('register') }}" class="register-link">Create New Account</a>
+
+        </div>
+    </form>
+
+</body>
+</html>
